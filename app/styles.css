@@ -1,0 +1,61 @@
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('/app/static/SourceSans3.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html, body, [data-testid="stAppViewContainer"] {
+  font-family: 'Source Sans 3', sans-serif;
+  color: #183228;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+p, h1, h2, h3, label, input, textarea, button,
+[data-testid="stMarkdownContainer"], [data-testid="stWidgetLabel"] {
+  font-family: 'Source Sans 3', sans-serif;
+}
+
+::selection { color: #113b2a; background: #cde7d8; }
+input, textarea { caret-color: #146b4b; }
+button:focus-visible, a:focus-visible { outline: 3px solid #146b4b; outline-offset: 3px; }
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 1500px;
+  padding-top: 2.6rem;
+  padding-bottom: 4rem;
+}
+
+[data-testid="stSidebar"] {
+  background: #f1f5f2;
+  border-right: 1px solid #dce5df;
+}
+
+[data-testid="stSidebarContent"] { padding-top: 1.3rem; }
+h1 { font-size: 2.2rem !important; font-weight: 650 !important; letter-spacing: -.035em; }
+h2 { font-size: 1.3rem !important; font-weight: 650 !important; letter-spacing: -.02em; }
+h3 { font-size: 1.05rem !important; font-weight: 650 !important; }
+[data-testid="stSidebar"] h2 { font-size: 1.25rem !important; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+[data-testid="stCaption"] { color: #52675b !important; opacity: 1; line-height: 1.55; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 12px; }
+[data-testid="stButton"] button { min-height: 2.8rem; border-radius: 9px; font-weight: 600; }
+[data-testid="stBaseButton-primary"] { box-shadow: none; }
+[data-testid="stTextArea"] textarea { line-height: 1.65; border-radius: 9px; }
+[data-testid="stTabs"] [role="tablist"] { gap: 1.7rem; }
+[data-testid="stTabs"] [role="tab"] { font-weight: 600; padding-bottom: .8rem; }
+[data-testid="stDataFrame"] { margin: .5rem 0 1rem; }
+[data-testid="stAlert"] { border-radius: 9px; }
+[data-testid="stToolbar"] { visibility: hidden; }
+[data-testid="stExpandSidebarButton"] { visibility: visible; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #f1f5f2; }
+::-webkit-scrollbar-thumb { background: #b3c4b9; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #819d8c; }
+
+@media (max-width: 760px) {
+  [data-testid="stMainBlockContainer"] { padding: 4.5rem 1rem 3rem; }
+  h1 { font-size: 1.75rem !important; line-height: 1.2 !important; }
+  [data-testid="stTabs"] [role="tablist"] { gap: .8rem; }
+}

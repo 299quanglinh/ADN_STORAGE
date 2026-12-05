@@ -1,0 +1,26 @@
+# Python environments and generated caches
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+*.py[cod]
+*.egg-info/
+
+# Local runs, runtime stores and temporary exports
+**/.run/
+**/tmp/
+**/data/store/
+**/results/local_*/
+*.log
+*.tmp
+~$*
+Thumbs.db
+.DS_Store
+
+# Local credentials and editor state
+.env
+.env.*
+!.env.example
+**/.streamlit/secrets.toml
+.idea/
+.vscode/
