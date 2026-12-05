@@ -9,6 +9,7 @@
 # Local runs, runtime stores and temporary exports
 **/.run/
 **/tmp/
+**/output/
 **/data/store/
 **/results/local_*/
 *.log

@@ -4,7 +4,7 @@ Dự án cuối kỳ môn **Kiến trúc máy tính**, nghiên cứu mô hình b
 
 Ứng dụng nhận văn bản hoặc tệp **TXT, PNG, PDF**, xử lý nguyên vẹn dưới dạng bytes và cho phép so sánh bốn phương án dự phòng trên cùng danh sách seed. Chỉ tệp phục hồi khớp từng byte và SHA-256 với đầu vào mới được tải xuống.
 
-**Phạm vi thực nghiệm hiện tại: ba tệp TXT mẫu nhỏ.** Tất cả bảng benchmark và đồ thị đã bàn giao đều sử dụng TXT. Khả năng nhận PNG/PDF của app đã được kiểm thử kỹ thuật, chưa có số liệu benchmark cho hai định dạng này. Xem [đặc tả benchmark TXT](docs/benchmark_txt.md).
+**Phạm vi thực nghiệm hiện tại: ba tệp TXT mẫu nhỏ.** Tất cả bảng benchmark và đồ thị đã bàn giao đều sử dụng TXT. Khả năng nhận PNG/PDF của app đã được kiểm thử kỹ thuật, chưa có số liệu benchmark cho hai định dạng này.
 
 ## 1. Bài toán và mục tiêu đề tài
 
@@ -55,7 +55,7 @@ Ví dụ, byte `0x1B` có dạng nhị phân `00 01 10 11`. Với ánh xạ `00 
 
 CRC-32 được dùng để phát hiện khối sai. XOR và các bản sao cung cấp dữ liệu dự phòng để phục hồi. SHA-256 dùng để kiểm chứng toàn tệp ở bước cuối. Tầng phục hồi chỉ nhận reads sau nhiễu và metadata cần thiết; tệp gốc và SHA-256 gốc được giữ bên ngoài tầng phục hồi.
 
-Xem thêm [tài liệu kỹ thuật lõi](dna-storage/README.md), [hợp đồng API](dna-storage/docs/api_contract.md) và [sơ đồ kiến trúc](dna-storage/docs/architecture.png).
+Xem thêm [tài liệu kỹ thuật lõi](dna-storage/README.md) để đọc cấu trúc dữ liệu, API và luồng xử lý chi tiết.
 
 ## 3. Bốn phương án dự phòng
 
@@ -69,8 +69,6 @@ Xem thêm [tài liệu kỹ thuật lõi](dna-storage/README.md), [hợp đồng
 Ví dụ, với `D0 = 5`, `D1 = 9`, parity là `P = 5 XOR 9 = 12`. Nếu mất `D1`, có thể tính lại `D1 = P XOR D0 = 12 XOR 5 = 9`. Nếu mất cả `D0` lẫn `D1`, chỉ còn `P` thì không xác định được duy nhất hai giá trị ban đầu. Trong mã nguồn, phép XOR được thực hiện trên từng vị trí byte của các khối.
 
 ## 4. App mô phỏng
-
-![App thực nghiệm lưu trữ ADN và kết quả so sánh bốn phương án](docs/app_benchmark.png)
 
 App có các chức năng:
 
@@ -136,6 +134,15 @@ Repo có sẵn **2.160 lượt benchmark chính trên ba tệp TXT**, 72 cấu h
 | **Tổng** | | **2.160** |
 
 Một lượt là một lần mô phỏng trên một tệp, với một phương án, cấu hình và seed xác định. Nhiều seed tạo nhiều mẫu nhiễu trên cùng tệp. Vì vậy, 2.160 lượt không tương ứng với 2.160 tệp khác nhau; phần lớn lượt chạy tập trung vào tệp 800 byte. Mỗi lần bấm benchmark trong app cũng chỉ xử lý một đầu vào đang chọn.
+
+| Kịch bản benchmark chính | Tệp sử dụng | Điều kiện nhiễu | Số lượt |
+| --- | --- | --- | ---: |
+| `pure_dropout` | TXT 800 byte | Dropout 0%, 5%, 10%, 15%, 20%; substitution 0% | 600 |
+| `mixed_dropout_sub_01pct` | TXT 800 byte | Cùng năm mức dropout; substitution 0,1%/ký hiệu | 600 |
+| `pure_substitution` | TXT 800 byte | Substitution 0%, 0,1%, 0,5%, 1%, 2%; dropout 0% | 600 |
+| `txt_size_scaling_5pct_01pct` | Cả ba TXT | Dropout 5%; substitution 0,1%/ký hiệu | 360 |
+
+Mỗi điều kiện chạy bốn phương án với 30 seed mỗi phương án. Bộ so sánh nhóm XOR dùng ba cỡ nhóm, năm mức dropout và 30 seed mỗi cấu hình, tổng cộng 450 lượt. Bộ này dùng danh sách seed riêng, được lưu trong JSON điều kiện; vì vậy kết quả nhóm 4+1 có thể khác kết quả XOR trong benchmark chính.
 
 Ví dụ từ bộ benchmark chính: `sample_medium.txt` đúng **800 byte**, khối 32 byte, nhóm XOR tối đa 4 DATA, ba bản khi nhân bản, một lượt đọc mỗi bản lưu, dropout 15%, substitution 0%, 30 seed bắt đầu từ 10300.
 
@@ -209,11 +216,8 @@ ADN_STORAGE/
 │   ├── data/samples/          # Ba tệp TXT chuẩn
 │   ├── tests/                 # Kiểm thử lõi và tích hợp
 │   ├── results/               # CSV, điều kiện thực nghiệm, đồ thị
-│   ├── docs/                  # API, sơ đồ và tài liệu kỹ thuật
 │   ├── benchmark.py
 │   └── benchmark_groups.py
-├── docs/app_benchmark.png     # Ảnh giao diện chạy benchmark
-├── docs/benchmark_txt.md      # Phạm vi, dữ liệu và cách đọc benchmark TXT
 └── reports/                   # Bản báo cáo Word mới nhất khi bàn giao
 ```
 

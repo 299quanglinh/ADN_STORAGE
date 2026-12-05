@@ -4,7 +4,7 @@
 > Phiên bản tích hợp hoàn chỉnh **Thái (Kiến trúc, Kho lưu trữ & Điều phối) + Trung (Mã hóa/Giải mã ADN & ECC) + Linh (Kênh nhiễu, Pipeline phục hồi & Thực nghiệm)**, được kết nối với [app thực nghiệm Streamlit](../app/README.md). Xem [README chính](../README.md) để cài đặt và chạy cả dự án.
 >
 > - **Kiểm thử tự động:** `48/48` test PASS (`unittest` & `pytest`, `24/24` kịch bản chuẩn T01–T08 PASS).
-> - **Thực nghiệm định lượng (`backends = real`):** `2.160` lượt trên ba tệp TXT nhỏ; thêm `450` lượt so sánh nhóm XOR trên TXT 800 byte. Xem [phạm vi benchmark TXT](../docs/benchmark_txt.md).
+> - **Thực nghiệm định lượng (`backends = real`):** `2.160` lượt trên ba tệp TXT nhỏ; thêm `450` lượt so sánh nhóm XOR trên TXT 800 byte. Xem phạm vi benchmark trong [README chính](../README.md).
 > - **Kho mã nguồn:** https://github.com/299quanglinh/ADN_STORAGE (nhánh `main`; tài liệu này mô tả API lõi `api-v1.0`).
 
 ---
@@ -72,8 +72,6 @@ Kiến trúc tách bạch tuyệt đối dữ liệu gốc khỏi tầng phục 
 ---
 
 ## 2. Kiến trúc 9 bước & Luồng chạy chi tiết (Trace qua `sample_medium.txt`)
-
-![Sơ đồ kiến trúc 9 bước hệ thống DNA Storage](./docs/architecture.png)
 
 Để hiểu rõ cơ chế vận hành từ đầu đến cuối, hãy theo dõi hành trình của tệp mẫu [sample_medium.txt](./data/samples/sample_medium.txt) (`800 bytes`) đi qua hàm lõi `run_simulation()` trong [dnastore/orchestrator.py](./dnastore/orchestrator.py):
 
@@ -368,9 +366,6 @@ dna-storage/
 │   ├── chart_dropout_recovery.png      # Biểu đồ tỷ lệ tái tạo theo Dropout (thuần & hỗn hợp)
 │   └── chart_substitution_scaling.png  # Biểu đồ chống Substitution & ảnh hưởng kích thước tệp
 │
-└── docs/                               # Tài liệu kiến trúc & hợp đồng tích hợp hệ thống
-    ├── api_contract.md                 # Hợp đồng API v1.0 đã đóng băng cho UI & benchmark
-    └── architecture.png                # Sơ đồ kiến trúc 9 bước và ranh giới cách ly OI-10
 ```
 
 ---
@@ -496,9 +491,9 @@ Cài môi trường theo [README chính](../README.md). Sau đó, từ thư mụ
 ../app/.venv/Scripts/python.exe benchmark_groups.py --trials 30 --output results/local_groups
 ```
 
-Giao diện nằm ở `../app/app.py`; xem [hướng dẫn app](../app/README.md). Phạm vi và cách đếm lượt thử được mô tả trong [benchmark TXT](../docs/benchmark_txt.md).
+Giao diện nằm ở `../app/app.py`; xem [hướng dẫn app](../app/README.md). Phạm vi và cách đếm lượt thử được mô tả trong [README chính](../README.md).
 
-### 9.2. Tích hợp từ Streamlit (`app.py` — chi tiết xem [docs/api_contract.md](./docs/api_contract.md))
+### 9.2. Ví dụ gọi API từ giao diện Streamlit
 ```python
 from dnastore import encode_file, run_simulation
 
@@ -537,4 +532,4 @@ Bộ số liệu hiện tại sử dụng ba tệp TXT tự tạo, kích thướ
 
 Lõi xử lý bytes và có kiểm thử kỹ thuật với dữ liệu nhị phân. Kết quả benchmark định lượng hiện chưa bao gồm PNG/PDF. Các kết luận về tỷ lệ phục hồi và dự phòng được giới hạn trong bộ mẫu TXT và mô hình lỗi đã công bố.
 
-Mô hình chưa xét InDel, lỗi metadata, ràng buộc tổng hợp ADN hoặc chi phí của quy trình vật lý. Hướng nghiên cứu tiếp là đánh giá trên TXT lớn và đa dạng hơn, nhiều seed hơn, đồng thời mở rộng giả định lỗi theo dữ liệu thực nghiệm. Xem [README chính](../README.md) và [đặc tả benchmark TXT](../docs/benchmark_txt.md).
+Mô hình chưa xét InDel, lỗi metadata, ràng buộc tổng hợp ADN hoặc chi phí của quy trình vật lý. Hướng nghiên cứu tiếp là đánh giá trên TXT lớn và đa dạng hơn, nhiều seed hơn, đồng thời mở rộng giả định lỗi theo dữ liệu thực nghiệm. Xem [README chính](../README.md).

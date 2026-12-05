@@ -3,7 +3,7 @@
 App Streamlit dùng trực tiếp lõi trong thư mục `../dna-storage/dnastore`.
 Đặt hai thư mục `app` và `dna-storage` cạnh nhau khi bàn giao.
 
-**Phạm vi benchmark đã bàn giao: ba tệp TXT mẫu.** App có thể nhận TXT, PNG và PDF, nhưng các bảng và đồ thị của đề tài hiện chỉ dùng TXT. Kiểm thử phục hồi tệp nhị phân không được tính thành benchmark định lượng. Xem [đặc tả benchmark TXT](../docs/benchmark_txt.md).
+**Phạm vi benchmark đã bàn giao: ba tệp TXT mẫu.** App có thể nhận TXT, PNG và PDF, nhưng các bảng và đồ thị của đề tài hiện chỉ dùng TXT. Kiểm thử phục hồi tệp nhị phân không được tính thành benchmark định lượng. Xem phạm vi và cách đếm lượt trong [README chính](../README.md).
 
 ## Mở app
 
