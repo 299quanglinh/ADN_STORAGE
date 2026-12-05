@@ -3,6 +3,8 @@
 App Streamlit dùng trực tiếp lõi trong thư mục `../dna-storage/dnastore`.
 Đặt hai thư mục `app` và `dna-storage` cạnh nhau khi bàn giao.
 
+**Phạm vi benchmark đã bàn giao: ba tệp TXT mẫu.** App có thể nhận TXT, PNG và PDF, nhưng các bảng và đồ thị của đề tài hiện chỉ dùng TXT. Kiểm thử phục hồi tệp nhị phân không được tính thành benchmark định lượng. Xem [đặc tả benchmark TXT](../docs/benchmark_txt.md).
+
 ## Mở app
 
 Trên Windows, nhấp đúp `Mo_app.cmd`. App dùng môi trường riêng `.venv`.
@@ -29,6 +31,8 @@ Nút cấu hình báo cáo chọn tệp 800 byte, khối 32 byte, nhóm 4+1, ba 
 mất gói 15%, thay ký hiệu 0%, 30 seed từ 10300. Số lượt thành công kỳ vọng của bộ mẫu là
 0/30, 10/30, 27/30, 30/30 theo thứ tự Không dự phòng, XOR, Nhân bản và Kết hợp.
 Thời gian chạy được đo trên máy đang mở app.
+
+Mỗi lần chạy benchmark trong app dùng một đầu vào đang chọn. Ví dụ, chọn `sample_medium.txt` và 30 lượt nghĩa là chạy cùng tệp đó với 30 seed cho mỗi phương án. App không tự chạy lần lượt cả ba tệp mẫu trong một phiên benchmark.
 
 ## Cách tính và phạm vi
 

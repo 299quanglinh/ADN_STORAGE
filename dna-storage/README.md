@@ -4,7 +4,7 @@
 > Phiên bản tích hợp hoàn chỉnh **Thái (Kiến trúc, Kho lưu trữ & Điều phối) + Trung (Mã hóa/Giải mã ADN & ECC) + Linh (Kênh nhiễu, Pipeline phục hồi & Thực nghiệm)**, được kết nối với [app thực nghiệm Streamlit](../app/README.md). Xem [README chính](../README.md) để cài đặt và chạy cả dự án.
 >
 > - **Kiểm thử tự động:** `48/48` test PASS (`unittest` & `pytest`, `24/24` kịch bản chuẩn T01–T08 PASS).
-> - **Thực nghiệm định lượng (`backends = real`):** `2.160` lượt mô phỏng khép kín qua `run_simulation()`.
+> - **Thực nghiệm định lượng (`backends = real`):** `2.160` lượt trên ba tệp TXT nhỏ; thêm `450` lượt so sánh nhóm XOR trên TXT 800 byte. Xem [phạm vi benchmark TXT](../docs/benchmark_txt.md).
 > - **Kho mã nguồn:** https://github.com/299quanglinh/ADN_STORAGE (nhánh `main`; tài liệu này mô tả API lõi `api-v1.0`).
 
 ---
@@ -20,7 +20,7 @@
 7. [7 Sai lệch kiến trúc đã xử lý triệt để khi hợp nhất hệ thống](#7-7-sai-lệch-kiến-trúc-đã-xử-lý-triệt-để-khi-hợp-nhất-hệ-thống)
 8. [Phân tích kết quả thực nghiệm (2.160 lượt chạy `backends = real`)](#8-phân-tích-kết-quả-thực-nghiệm-2160-lượt-chạy-backends--real)
 9. [Hướng dẫn chạy hệ thống & Tích hợp giao diện Streamlit (`app.py`)](#9-hướng-dẫn-chạy-hệ-thống--tích-hợp-giao-diện-streamlit-apppy)
-10. [Các hướng mở rộng hệ thống (Sẵn sàng triển khai ngay)](#10-các-hướng-mở-rộng-hệ-thống-sẵn-sàng-triển-khai-ngay)
+10. [Giới hạn phạm vi thực nghiệm](#10-giới-hạn-phạm-vi-thực-nghiệm)
 
 ---
 
@@ -135,7 +135,7 @@ Biểu đồ dưới đây thể hiện chính xác cách các file `.py` gọi 
    ├── dnastore/cli.py (main -> demo / run)
    ├── benchmark.py (run_benchmark -> generate_charts)
    ├── tests/*.py (unittest / pytest)
-   └── app.py (Streamlit UI — Dũng)
+   └── ../app/app.py (giao diện Streamlit)
             │
             ▼  gọi run_simulation(file, config, seed)
   [dnastore/orchestrator.py] ◄── imports errors.py, models.py, metadata_manager.py
@@ -325,11 +325,10 @@ Phần lõi trong thư mục `dna-storage` được tổ chức theo các phân 
 
 ```text
 dna-storage/
-├── .gitignore                          # Loại trừ __pycache__/, *.py[cod], .pytest_cache/, data/store/, .venv/, venv/, *.tmp khỏi Git
 ├── README.md                           # Tài liệu báo cáo tổng quan, giải thích chi tiết script, thông số & hướng dẫn chạy
-├── docs/CONGVIECCANLAM.md                   # Danh sách kiểm tra các đầu việc tiếp theo (UI app.py, mẫu PNG/PDF, báo cáo cuối, demo)
 ├── requirements.txt                    # Danh sách phụ thuộc đã chốt OI-17 (matplotlib>=3.7, pytest>=7.4, streamlit>=1.32, pandas>=2.0)
-├── benchmark.py                        # Script thực nghiệm 2.160 lượt và sinh CSV/JSON/PNG trong results/
+├── benchmark.py                        # Benchmark chính trên ba tệp TXT
+├── benchmark_groups.py                 # So sánh nhóm XOR trên TXT 800 byte
 │
 ├── dnastore/                           # Gói mã nguồn lõi (14 file .py, chạy thuần Python stdlib)
 │   ├── __init__.py                     # Export Public API của toàn gói
@@ -478,29 +477,26 @@ Tổng hợp từ [results/benchmark_summary.csv](./results/benchmark_summary.cs
 
 ## 9. Hướng dẫn chạy hệ thống & Tích hợp giao diện Streamlit (`app.py`)
 
-### 9.1. Cài đặt & Chạy lệnh nhanh
-```bash
-# 1. Clone repo và cài phụ thuộc (lõi + 48 test chạy không cần cài ngoài trên Python 3.10+)
-git clone https://github.com/299quanglinh/ADN_STORAGE.git
-cd ADN_STORAGE/dna-storage
-pip install -r requirements.txt
+### 9.1. Cài đặt và chạy
 
-# 2. Chạy toàn bộ 48 ca kiểm thử tự động (unittest hoặc pytest)
-python -m unittest discover -s tests -v
-python -m pytest -q
+Cài môi trường theo [README chính](../README.md). Sau đó, từ thư mục `dna-storage`, chạy bằng PowerShell:
 
-# 3. Chạy 3 kịch bản CLI demo trên 100% module thật (OK_CLEAN / OK_RECOVERED / FAIL_UNRECOVERABLE)
-python -m dnastore.cli demo
+```powershell
+# 48 kiểm thử lõi
+../app/.venv/Scripts/python.exe -m unittest discover -s tests -v
 
-# 4. Chạy mô phỏng tùy chọn trên một tệp bất kỳ
-python -m dnastore.cli run data/samples/sample_medium.txt --ecc HYBRID --copies 3 --dropout 0.15 --subst 0.001 --seed 42
+# Ba ca demo CLI
+../app/.venv/Scripts/python.exe -m dnastore.cli demo
 
-# 5. Xuất lại bảng 24 kịch bản T01–T08 ra results/test_cases.csv
-python -m tests.test_recovery
+# Chạy trên tệp TXT mẫu
+../app/.venv/Scripts/python.exe -m dnastore.cli run data/samples/sample_medium.txt --ecc HYBRID --copies 3 --dropout 0.15 --subst 0.001 --seed 42
 
-# 6. Chạy lại toàn bộ 2.160 lượt benchmark & vẽ lại 2 biểu đồ PNG
-python benchmark.py --trials 30
+# Ghi thực nghiệm mới vào thư mục riêng
+../app/.venv/Scripts/python.exe benchmark.py --trials 30 --output results/local_run
+../app/.venv/Scripts/python.exe benchmark_groups.py --trials 30 --output results/local_groups
 ```
+
+Giao diện nằm ở `../app/app.py`; xem [hướng dẫn app](../app/README.md). Phạm vi và cách đếm lượt thử được mô tả trong [benchmark TXT](../docs/benchmark_txt.md).
 
 ### 9.2. Tích hợp từ Streamlit (`app.py` — chi tiết xem [docs/api_contract.md](./docs/api_contract.md))
 ```python
@@ -535,22 +531,10 @@ result = run_simulation(
 
 ---
 
-## 10. Các hướng mở rộng hệ thống (Sẵn sàng triển khai ngay)
+## 10. Giới hạn phạm vi thực nghiệm
 
-Do kiến trúc hiện tại đã tách rời rõ các lớp thông qua [backends.py](./dnastore/backends.py), [models.py](./dnastore/models.py) và [orchestrator.py](./dnastore/orchestrator.py), các nâng cấp dưới đây có thể gắn trực tiếp vào từng module mà không phá vỡ luồng chạy hiện có:
+Bộ số liệu hiện tại sử dụng ba tệp TXT tự tạo, kích thước 166, 800 và 1.955 byte. Trong 2.160 lượt benchmark chính, tệp 800 byte chiếm 1.920 lượt. Bộ so sánh nhóm XOR có 450 lượt, cùng dùng tệp 800 byte. Nhiều lượt tương ứng với nhiều cấu hình và seed trên các tệp này.
 
-1. **Mã hóa sinh học thân thiện tổng hợp (`dna_encoder.py`, `dna_decoder.py`):**
-   - **Cân bằng GC-content (45–55%) & triệt tiêu Homopolymer:** Áp dụng *XOR pseudo-random scrambling* theo `packet_id` trước khi chuyển 2 bit/nt (hoặc mã xoay bảng kiểu Goldman) để loại bỏ chuỗi lặp dài như `AAAA...` từ phần padding `0x00`, kiểm soát bằng hàm `compute_gc_content()` đã có sẵn.
-   - **Primer & Barcode nội sinh:** Gắn đoạn primer PCR đầu/cuối và barcode định danh `(file_id, packet_id)` vào chuỗi ADN thay vì phụ thuộc hoàn toàn vào khóa JSON.
-2. **Nâng cấp thuật toán sửa lỗi ECC bậc cao (`ecc_codec.py`):**
-   - **Reed–Solomon trên trường $GF(2^8)$** hoặc **DNA Fountain (LT codes):** Vượt giới hạn chỉ cứu tối đa 1 packet/nhóm của `XOR_PARITY`, cho phép khôi phục đồng thời nhiều mất mát trong một lô với overhead thấp hơn nhiều so với `REPLICATION_3X` (+200%) và `HYBRID` (+284%).
-   - **ECC nội gói & bảo vệ Metadata:** Bổ sung mã sửa lỗi byte bên trong từng packet để xử lý substitution ngay cả khi `read_count = 1`, đồng thời bảo vệ metadata khỏi nhiễu.
-3. **Kênh nhiễu sát thực tế sinh học hơn (`noise_simulator.py`, `models.py`):**
-   - **Bổ sung lỗi Chèn / Xóa (*Insertion / Deletion – InDel*):** Mở rộng `RunConfig` thêm `insertion_rate`, `deletion_rate` để mô phỏng lệch khung đọc (*frame-shift*) và đánh giá thuật toán căn chỉnh đa chuỗi (*MSA*).
-   - **Mở khóa `dropout_scope` trong `RunConfig`:** Hỗ trợ chọn trực tiếp `"packet"` vs `"logical"` từ cấu hình chạy để khảo sát hiện tượng mất tương quan theo mẻ PCR.
-   - **Nhiễu phụ thuộc ngữ cảnh & Phred Q-score:** Tăng xác suất lỗi tại vùng homopolymer/GC cực trị và sinh điểm chất lượng Phred cho từng base để tầng consensus thực hiện *weighted majority vote*.
-4. **Chuẩn hóa sinh học & hiệu năng dữ liệu lớn (`storage_controller.py`, `benchmark.py`):**
-   - **Xuất/nhập chuẩn `.fasta` và `.fastq`:** Kết nối trực tiếp với hệ sinh thái công cụ tin sinh học.
-   - **Kho SQLite + LRU Cache & xử lý song song:** Thay đọc/ghi JSON toàn cục khi làm việc với tệp kích thước MB+, kết hợp `ProcessPoolExecutor` trong `benchmark.py`.
-5. **Giao diện phân tích trực quan (`app.py`):**
-   - Hoàn thiện ứng dụng Streamlit theo [docs/api_contract.md](./docs/api_contract.md): upload đa định dạng (`TXT`/`PNG`/`PDF`), tô màu vị trí base lỗi & packet mất, biểu đồ phân bố GC từng gói và dashboard tương tác trực tiếp từ `results/benchmark_results.csv`.
+Lõi xử lý bytes và có kiểm thử kỹ thuật với dữ liệu nhị phân. Kết quả benchmark định lượng hiện chưa bao gồm PNG/PDF. Các kết luận về tỷ lệ phục hồi và dự phòng được giới hạn trong bộ mẫu TXT và mô hình lỗi đã công bố.
+
+Mô hình chưa xét InDel, lỗi metadata, ràng buộc tổng hợp ADN hoặc chi phí của quy trình vật lý. Hướng nghiên cứu tiếp là đánh giá trên TXT lớn và đa dạng hơn, nhiều seed hơn, đồng thời mở rộng giả định lỗi theo dữ liệu thực nghiệm. Xem [README chính](../README.md) và [đặc tả benchmark TXT](../docs/benchmark_txt.md).

@@ -92,6 +92,7 @@ def preview(data: bytes, filename: str) -> None:
 
 st.title("Phòng thử nghiệm lưu trữ ADN")
 st.markdown("Nhập dữ liệu, tạo nhiễu và so sánh khả năng phục hồi của các phương án dự phòng.")
+st.caption("Bộ benchmark báo cáo dùng 3 tệp TXT mẫu. Mỗi lần chạy trong app xử lý một đầu vào đang chọn.")
 
 with st.container(border=True):
     st.subheader("Dữ liệu đầu vào", anchor=False)

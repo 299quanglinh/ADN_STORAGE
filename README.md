@@ -4,6 +4,8 @@ Dự án cuối kỳ môn **Kiến trúc máy tính**, nghiên cứu mô hình b
 
 Ứng dụng nhận văn bản hoặc tệp **TXT, PNG, PDF**, xử lý nguyên vẹn dưới dạng bytes và cho phép so sánh bốn phương án dự phòng trên cùng danh sách seed. Chỉ tệp phục hồi khớp từng byte và SHA-256 với đầu vào mới được tải xuống.
 
+**Phạm vi thực nghiệm hiện tại: ba tệp TXT mẫu nhỏ.** Tất cả bảng benchmark và đồ thị đã bàn giao đều sử dụng TXT. Khả năng nhận PNG/PDF của app đã được kiểm thử kỹ thuật, chưa có số liệu benchmark cho hai định dạng này. Xem [đặc tả benchmark TXT](docs/benchmark_txt.md).
+
 ## 1. Bài toán và mục tiêu đề tài
 
 Đề tài xuất phát từ nhu cầu bảo quản dữ liệu dài hạn. Trong mô hình phân tầng của đề tài, dữ liệu đang sử dụng được phục vụ bởi các tầng lưu trữ thông thường; ADN được xem xét như một tầng lưu trữ cho dữ liệu ít truy cập. Việc chuyển dữ liệu sang ADN đặt ra câu hỏi: khi một số đoạn bị mất hoặc một số ký hiệu bị đọc sai, cần bao nhiêu dữ liệu dự phòng để khôi phục chính xác tệp ban đầu?
@@ -124,7 +126,16 @@ Giữ hai thư mục `app` và `dna-storage` cạnh nhau. Khi khởi chạy từ
 
 ## 6. Benchmark và kết quả minh họa
 
-Repo có sẵn **2.160 lượt benchmark chính**, 72 cấu hình tổng hợp, với 30 seed cho mỗi cấu hình; ngoài ra có **450 lượt so sánh nhóm XOR 2+1, 4+1 và 8+1**. Điều kiện và kết quả được lưu cùng nhau để có thể đối chiếu.
+Repo có sẵn **2.160 lượt benchmark chính trên ba tệp TXT**, 72 cấu hình tổng hợp, với 30 seed cho mỗi cấu hình; ngoài ra có **450 lượt so sánh nhóm XOR 2+1, 4+1 và 8+1**, cùng dùng tệp TXT 800 byte. Điều kiện và kết quả được lưu cùng nhau để có thể đối chiếu.
+
+| Tệp TXT mẫu | Kích thước | Lượt benchmark chính |
+| --- | ---: | ---: |
+| `sample_short.txt` | 166 byte | 120 |
+| `sample_medium.txt` | 800 byte | 1.920 |
+| `sample_long.txt` | 1.955 byte | 120 |
+| **Tổng** | | **2.160** |
+
+Một lượt là một lần mô phỏng trên một tệp, với một phương án, cấu hình và seed xác định. Nhiều seed tạo nhiều mẫu nhiễu trên cùng tệp. Vì vậy, 2.160 lượt không tương ứng với 2.160 tệp khác nhau; phần lớn lượt chạy tập trung vào tệp 800 byte. Mỗi lần bấm benchmark trong app cũng chỉ xử lý một đầu vào đang chọn.
 
 Ví dụ từ bộ benchmark chính: `sample_medium.txt` đúng **800 byte**, khối 32 byte, nhóm XOR tối đa 4 DATA, ba bản khi nhân bản, một lượt đọc mỗi bản lưu, dropout 15%, substitution 0%, 30 seed bắt đầu từ 10300.
 
@@ -202,6 +213,7 @@ ADN_STORAGE/
 │   ├── benchmark.py
 │   └── benchmark_groups.py
 ├── docs/app_benchmark.png     # Ảnh giao diện chạy benchmark
+├── docs/benchmark_txt.md      # Phạm vi, dữ liệu và cách đọc benchmark TXT
 └── reports/                   # Bản báo cáo Word mới nhất khi bàn giao
 ```
 
@@ -211,6 +223,6 @@ Lõi mô phỏng được tích hợp từ các phần việc của Thái, Trung
 
 Đây là mô hình số của kênh lưu trữ ADN. Mô hình hiện xét mất gói và thay thế ký hiệu; chưa xét chèn/xóa nucleotide (InDel), sai lệch khuếch đại PCR, ràng buộc GC/homopolymer hay lựa chọn phân tử bằng primer trong một kho ADN thực. Định danh và metadata được quản lý bằng phần mềm, chưa mô phỏng đầy đủ độ tin cậy của chính các thông tin quản lý này.
 
-Các chi phí tổng hợp, đọc, bảo quản, vận chuyển và năng lượng của quy trình thực chưa được đo. Hướng nghiên cứu tiếp là mở rộng mô hình lỗi sát thực nghiệm hơn, dùng dữ liệu lỗi thực, đánh giá các mã dự phòng khác và xây dựng mô hình chi phí đầu cuối. Những kết quả hiện có giúp so sánh cơ chế phục hồi trong phạm vi mô phỏng đã công bố.
+Các chi phí tổng hợp, đọc, bảo quản, vận chuyển và năng lượng của quy trình thực chưa được đo. Ba tệp TXT nhỏ hiện có chưa đủ để khái quát kết quả cho tệp lớn, dữ liệu đa dạng hoặc định dạng khác. Hướng nghiên cứu tiếp là mở rộng mô hình lỗi sát thực nghiệm hơn, dùng dữ liệu lỗi thực, đánh giá các mã dự phòng khác và xây dựng mô hình chi phí đầu cuối. Những kết quả hiện có giúp so sánh cơ chế phục hồi trong phạm vi mô phỏng đã công bố.
 
 Xem [báo cáo Word đầy đủ](reports/Bao_cao_KTMT_ADN_ket_luan_tu_so_lieu.docx).

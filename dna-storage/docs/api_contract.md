@@ -1,28 +1,18 @@
 # Hợp đồng API & Dữ liệu Dùng chung (`api-v1.0`)
 
-- **Phiên bản đóng băng:** `api-v1.0`
-- **Chủ trì kiến trúc & tích hợp:** Thái *(đồng bộ với Trung – Linh; bàn giao cho Dũng dựng `app.py`)*
+- **Phiên bản hợp đồng:** `api-v1.0`
+- **Chủ trì kiến trúc & tích hợp:** Thái *(đồng bộ với Trung – Linh)*. App hiện tại nằm ở [`app/`](../../app/README.md).
 - **Phạm vi:** Mô tả chính xác hợp đồng dữ liệu, chữ ký 6 hàm API chính thức, schema đầu ra 21 trường, mã trạng thái `Reason` và quy ước làm việc Git/môi trường (`OI-17`, `OI-19`).
 
 ---
 
-## 1. Quy ước Môi trường & Git (OI-17, OI-19)
+## 1. Môi trường và phiên bản
 
-### 1.1. Môi trường & Phụ thuộc (OI-17)
-- **Python yêu cầu:** `Python 3.10+` *(lõi `dnastore/` và toàn bộ 48 unit/integration tests sử dụng 100% thư viện chuẩn Python)*.
-- **Phụ thuộc tùy chọn chuẩn hóa trong `requirements.txt`:**
-  - `matplotlib>=3.7` *(vẽ biểu đồ trong `benchmark.py`)*
-  - `pytest>=7.4` *(chạy kiểm thử bằng `pytest` song song với `unittest`)*
-  - `streamlit>=1.32` *(giao diện web `app.py`)*
-  - `pandas>=2.0` *(đọc và xử lý bảng CSV trong `app.py`)*
-- **Quy tắc cho UI (`app.py`):** Ưu tiên sử dụng đúng các thư viện đã chốt trong `requirements.txt`. Chỉ mở đề xuất cập nhật `requirements.txt` nếu phát sinh thư viện bắt buộc mới. Không dùng `pip freeze` từ môi trường cá nhân.
-
-### 1.2. Quy ước Nhánh & Tag phát hành (OI-19)
-- Nhánh `main` là nhánh ổn định, luôn bảo đảm `48/48` test PASS.
-- Mốc **`api-v1.0`** là Git tag đóng băng toàn bộ hợp đồng dữ liệu và chữ ký API trong gói `dnastore/`.
-- **Quy ước phát triển tiếp cho Dũng:**
-  - Tạo nhánh riêng từ `main` hoặc từ tag `api-v1.0` (gợi ý: `feat/streamlit-ui`).
-  - Không chỉnh sửa chữ ký hàm, tên trường packet/metadata hay logic lõi trong `dnastore/` trên nhánh UI; chỉ gọi qua API công khai (`dnastore.run_simulation`, `dnastore.encode_file`).
+- Lõi `dnastore/` cùng 48 kiểm thử lõi sử dụng thư viện chuẩn Python, hỗ trợ Python 3.10+.
+- Toàn bộ dự án và app đã được kiểm tra trên Windows với Python 3.13. Các phiên bản giao diện nằm trong [`app/requirements.txt`](../../app/requirements.txt); cài cả benchmark bằng [`requirements.txt` ở gốc repo](../../requirements.txt).
+- Nhánh `main` chứa mã nguồn bàn giao. `api-v1.0` trong tài liệu này là phiên bản hợp đồng dữ liệu; không yêu cầu checkout một Git tag để chạy app.
+- App gọi API qua [`app/engine.py`](../../app/engine.py). Các thay đổi cần giữ thống nhất chữ ký hàm, packet, metadata và schema đầu ra.
+- Phạm vi benchmark định lượng hiện tại là [ba tệp TXT mẫu](../../docs/benchmark_txt.md). Khả năng xử lý bytes nhị phân được kiểm thử riêng.
 
 ---
 
@@ -204,7 +194,7 @@ run_simulation(
 
 ---
 
-## 6. Hướng dẫn nhanh cho Dũng khi dựng `app.py`
+## 6. Ví dụ tích hợp API vào giao diện
 
 ### 6.1. Cách gọi `run_simulation()` từ Streamlit
 ```python
